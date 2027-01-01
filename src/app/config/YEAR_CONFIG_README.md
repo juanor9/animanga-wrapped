@@ -5,6 +5,7 @@ Sistema automático de configuración basado en el año del wrapped. **No es sel
 ## 🎯 Concepto
 
 Este sistema permite que cada año del wrapped tenga:
+
 - **Colores diferentes** (paletas únicas por año)
 - **Componentes completamente diferentes** (no solo cambios de estilo)
 - **Configuración automática** basada en el año del backend
@@ -45,12 +46,8 @@ import { useTheme } from '@/app/hooks/useTheme';
 
 function MiComponente() {
   const { year, config } = useTheme();
-  
-  return (
-    <div style={{ color: config.colors.primary }}>
-      Wrapped {year}
-    </div>
-  );
+
+  return <div style={{ color: config.colors.primary }}>Wrapped {year}</div>;
 }
 ```
 
@@ -60,7 +57,7 @@ function MiComponente() {
 .mi-componente {
   background-color: var(--theme-color-primary);
   color: var(--theme-color-text-on-dark);
-  
+
   &__header {
     background: var(--theme-gradient-chapter1);
   }
@@ -70,11 +67,13 @@ function MiComponente() {
 ## 🎨 Configuraciones Disponibles
 
 ### 2024
+
 - **Primario**: Hot Pink (#e91e9e)
 - **Secundario**: Purple (#7b5cff)
 - **Estilo**: Clásico, vibrante
 
 ### 2025
+
 - **Primario**: Lime Green (#a8d93e)
 - **Secundario**: Purple Arc (#8b7fc8)
 - **Estilo**: Spotify-inspired, moderno
@@ -125,6 +124,7 @@ Hook que retorna la configuración del año actual:
 ## 🎯 Variables CSS Disponibles
 
 ### Colores
+
 - `--theme-color-primary`
 - `--theme-color-secondary`
 - `--theme-color-bg-dark`
@@ -132,12 +132,14 @@ Hook que retorna la configuración del año actual:
 - Y más...
 
 ### Gradientes
+
 - `--theme-gradient-chapter1` a `chapter9`
 - `--theme-gradient-orange`
 - `--theme-gradient-pink`
 - Y más...
 
 ### Tokens
+
 - `--theme-token-cta-bg`
 - `--theme-token-cta-text`
 - `--theme-token-cta-border`
@@ -161,8 +163,8 @@ export const YEAR_CONFIGS = {
     },
     tokens: {
       // ... tokens
-    }
-  }
+    },
+  },
 };
 ```
 
@@ -175,16 +177,17 @@ Para componentes que varían completamente entre años, usa condicionales:
 ```jsx
 function MiSlide() {
   const { year } = useTheme();
-  
+
   if (year === 2024) {
     return <Slide2024 />;
   }
-  
+
   return <Slide2025 />;
 }
 ```
 
 O crea archivos separados:
+
 ```
 slides/
 ├── 2024/
@@ -205,12 +208,14 @@ slides/
 ## 🔍 Diferencias con Sistema Anterior
 
 ### Antes (Sistema de Temas)
+
 - ❌ Usuario podía seleccionar tema
 - ❌ localStorage para persistir selección
 - ❌ Función `setTheme()` para cambiar
 - ❌ Solo cambios de colores
 
 ### Ahora (Sistema de Configuración)
+
 - ✅ Automático según año del wrapped
 - ✅ No hay persistencia (no es necesaria)
 - ✅ Solo lectura (`year` y `config`)
@@ -237,11 +242,7 @@ const gradient = config.gradients.chapter1;
 ```jsx
 const { year } = useTheme();
 
-return year === 2024 ? (
-  <ComponenteClasico />
-) : (
-  <ComponenteModerno />
-);
+return year === 2024 ? <ComponenteClasico /> : <ComponenteModerno />;
 ```
 
 ### En SCSS
@@ -249,11 +250,11 @@ return year === 2024 ? (
 ```scss
 .slide {
   background: var(--theme-gradient-chapter1);
-  
+
   &__title {
     color: var(--theme-color-primary);
   }
-  
+
   &__button {
     background: var(--theme-token-cta-bg);
     color: var(--theme-token-cta-text);
