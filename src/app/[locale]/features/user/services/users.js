@@ -72,9 +72,7 @@ export const verifyMagicLink = createAsyncThunk(
 );
 
 export const logoutUser = createAsyncThunk('users/logout', async (_, thunkAPI) => {
-  const {
-    user: { refreshToken },
-  } = thunkAPI.getState();
+  const { refreshToken } = thunkAPI.getState().UserReducer;
   const options = {
     method: 'POST',
     headers: {
@@ -85,7 +83,7 @@ export const logoutUser = createAsyncThunk('users/logout', async (_, thunkAPI) =
   };
 
   // We call the logout endpoint, but we will clear the client state regardless of the response
-  await fetch(`${BASE_URL}/auth/local/logout`, options);
+  await fetch(`${BASE_URL}/api/auth/local/logout`, options);
 
   // Dispatch the local logout action to clear the state
   thunkAPI.dispatch(logout());

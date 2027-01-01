@@ -86,19 +86,17 @@ El sistema detectará automáticamente el año cuando lleguen datos de 2026 y ap
 Cuando el diseño de un componente cambia drásticamente entre años (no solo colores), se recomienda una de estas dos estrategias:
 
 **Estrategia A: Ramificación Intracomponente (Cambios menores)**
+
 ```jsx
 const MyComponent = () => {
   const { year } = useTheme();
-  return (
-    <div className={year === 2025 ? 'modern-grid' : 'classic-flex'}>
-      {/* ... */}
-    </div>
-  );
+  return <div className={year === 2025 ? 'modern-grid' : 'classic-flex'}>{/* ... */}</div>;
 };
 ```
 
 **Estrategia B: Componentes Específicos (Cambios mayores)**
 Se recomienda crear versiones específicas en directorios por año si la lógica diverge mucho.
+
 ```jsx
 // WrappedClient o un Resolutor de Slides
 const SlideComponent = year === 2025 ? Slide2025 : Slide2024;
@@ -108,11 +106,11 @@ const SlideComponent = year === 2025 ? Slide2025 : Slide2024;
 
 El sistema expone automáticamente las siguientes claves como variables CSS (`--theme-[tipo]-[clave]`):
 
-| Categoría | Prefijo JS | Variable CSS Ejemplo |
-|-----------|------------|----------------------|
-| **Colors** | `colors.primary` | `--theme-color-primary` |
-| **Gradients** | `gradients.chapter1` | `--theme-gradient-chapter1` |
-| **Tokens** | `tokens.ctaBg` | `--theme-token-cta-bg` (kebab-case) |
+| Categoría     | Prefijo JS           | Variable CSS Ejemplo                |
+| ------------- | -------------------- | ----------------------------------- |
+| **Colors**    | `colors.primary`     | `--theme-color-primary`             |
+| **Gradients** | `gradients.chapter1` | `--theme-gradient-chapter1`         |
+| **Tokens**    | `tokens.ctaBg`       | `--theme-token-cta-bg` (kebab-case) |
 
 ## ✅ Buenas Prácticas
 

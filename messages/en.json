@@ -30,7 +30,7 @@
     "loginDescription": "Enter your email and we'll send you a magic link to log in.",
     "sendMagicLink": "Send login link",
     "checkYourEmail": "Check Your Email!",
-    "magicLinkSent": "We've sent a login link to {email}",
+    "magicLinkSent": "If there is an account for {email}, we've sent it a login link",
     "magicLinkHelp": "The link expires in 15 minutes. If you don't see the email, check your spam folder.",
     "verifyingLogin": "Verifying your login...",
     "pleaseWait": "Please wait a moment...",
@@ -179,6 +179,9 @@
     "confirmSuspend": "Yes, Suspend Account",
     "deleteConfirmTitle": "Confirm Account Deletion",
     "deleteConfirmDescription": "Are you sure you want to permanently delete your account? This action cannot be undone and all your data will be lost.",
-    "confirmDelete": "Yes, Delete Permanently"
+    "confirmDelete": "Yes, Delete Permanently",
+    "suspendedTitle": "Account suspended",
+    "suspendedDescription": "Your account is suspended. Reactivate it to see your profile again.",
+    "reactivateButton": "Reactivate account"
   }
 }

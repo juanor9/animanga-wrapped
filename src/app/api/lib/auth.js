@@ -28,29 +28,32 @@ export async function comparePassword(password, hash) {
  * Generate an access token (short-lived)
  */
 export function generateAccessToken(userId) {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
+  return jwt.sign({ userId, type: 'access' }, JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
 }
 
 /**
  * Generate a refresh token (long-lived)
  */
 export function generateRefreshToken(userId) {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+  return jwt.sign({ userId, type: 'refresh' }, JWT_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
 }
 
 /**
- * Verify a JWT token
+ * Verify a JWT token of the expected type ('access' or 'refresh').
+ * Returns null for any other token.
  */
-export function verifyToken(token) {
+export function verifyToken(token, type) {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    const payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    return payload.type === type ? payload : null;
   } catch (_error) {
     return null;
   }
 }
 
 /**
- * Extract and verify user from request Authorization header
+ * Extract the authenticated user's id from the request Authorization header.
+ * Returns null when the header is missing or it is not a valid access token.
  */
 export function getUserFromRequest(request) {
   const authHeader = request.headers.get('authorization');
@@ -60,5 +63,5 @@ export function getUserFromRequest(request) {
   }
 
   const token = authHeader.substring(7);
-  return verifyToken(token);
+  return verifyToken(token, 'access')?.userId ?? null;
 }

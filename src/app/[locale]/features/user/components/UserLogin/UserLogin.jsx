@@ -1,9 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import getPostLoginPath from '../../../../../lib/postLogin';
 import { sendMagicLink } from '../../services/users';
 
 const UserLogin = () => {
@@ -11,54 +12,18 @@ const UserLogin = () => {
   const tCommon = useTranslations('common');
   const dispatch = useDispatch();
   const router = useRouter();
+  const locale = useLocale();
   const { error, magicLinkSent, magicLinkEmail, userToken, loading } = useSelector(
     (state) => state.userData
   );
-  const user = useSelector((state) => state.UserReducer?.user);
 
   const [email, setEmail] = useState('');
 
   useEffect(() => {
-    const checkWrappedAndRedirect = async () => {
-      if (!userToken) return;
+    if (!userToken) return;
 
-      const anilistId = user?.anilistId;
-
-      // If we don't have anilistId, default to user profile
-      if (!anilistId) {
-        router.push('/user');
-        return;
-      }
-
-      try {
-        const currentYear = new Date().getFullYear();
-        const response = await fetch(`/api/wrapped?anilistId=${anilistId}&year=${currentYear}`);
-
-        if (!response.ok) {
-          // If wrapped API fails, default to user profile
-          router.push('/user');
-          return;
-        }
-
-        const data = await response.json();
-
-        // If user has completed wrapped this year, go to profile
-        // Otherwise (not_started or in_progress), show wrapped
-        if (data.status === 'completed') {
-          router.push('/user');
-        } else {
-          router.push('/wrapped');
-        }
-      } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('Error checking wrapped status:', error);
-        // Default to user profile on error
-        router.push('/user');
-      }
-    };
-
-    checkWrappedAndRedirect();
-  }, [userToken, user, router]);
+    getPostLoginPath(locale).then((path) => router.push(path));
+  }, [userToken, locale, router]);
 
   const handleEmailChange = (event) => {
     setEmail(event.target.value);

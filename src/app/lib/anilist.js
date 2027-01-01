@@ -1,4 +1,3 @@
- 
 import getClient from './apollo-client';
 import {
   GET_VIEWER,
@@ -118,7 +117,7 @@ export async function getMangaList(userId) {
     const { lastPage } = initialData.data.Page.pageInfo;
     const allData = [initialData.data.Page.activities];
 
-    for (let i = 2; i < lastPage; i++) {
+    for (let i = 2; i <= lastPage; i++) {
       const newVariables = {
         userId,
         page: i,

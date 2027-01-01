@@ -1,15 +1,23 @@
- 
 import { createSlice } from '@reduxjs/toolkit';
 const initialState = {
   user: {},
   accessToken: null,
   refreshToken: null,
+  // False until the stored session has been read on the client.
+  isSessionRestored: false,
 };
 
 const UserSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
+    restoreSession: (state, action) => {
+      if (!state.accessToken) {
+        state.accessToken = action.payload.accessToken;
+        state.refreshToken = action.payload.refreshToken;
+      }
+      state.isSessionRestored = true;
+    },
     setTokens: (state, action) => {
       state.accessToken = action.payload.accessToken;
       state.refreshToken = action.payload.refreshToken;
@@ -33,15 +41,12 @@ const UserSlice = createSlice({
     builder.addCase('users/getUser/fulfilled', (state, action) => {
       state.user = action.payload;
     });
-    builder.addCase('users/getUserData/fulfilled', (state, action) => {
-      state.user = action.payload;
-    });
     // builder.addCase(getLibrariesByFilter.fulfilled, (state, action) => {
     //   state.user = action.payload;
     // });
   },
 });
 
-export const { setTokens, setAccessToken, logout, newUser } = UserSlice.actions;
+export const { restoreSession, setTokens, setAccessToken, logout, newUser } = UserSlice.actions;
 
 export default UserSlice.reducer;

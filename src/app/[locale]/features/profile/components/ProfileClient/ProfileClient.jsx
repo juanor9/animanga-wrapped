@@ -1,18 +1,21 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../../../../../redux/features/user';
+import authFetch from '../../../../../lib/authFetch';
 import Spinner from '../../../../components/Spinner/Spinner';
 import './ProfileClient.scss';
 
 const ProfileClient = () => {
   const t = useTranslations('profile');
   const router = useRouter();
+  const locale = useLocale();
   const dispatch = useDispatch();
-  const { accessToken } = useSelector((state) => state.user);
+  const isSessionRestored = useSelector((state) => state.UserReducer.isSessionRestored);
+  const hasSession = useSelector((state) => Boolean(state.UserReducer.accessToken));
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -27,21 +30,25 @@ const ProfileClient = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showSuspendConfirm, setShowSuspendConfirm] = useState(false);
   const [suspendReason, setSuspendReason] = useState('');
+  const [isSuspended, setIsSuspended] = useState(false);
 
   const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/user/profile', {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const response = await authFetch('/api/user/profile');
+
+      // The API answers 403 only for suspended accounts
+      if (response.status === 403) {
+        setIsSuspended(true);
+        return;
+      }
 
       if (!response.ok) {
         throw new Error('Failed to fetch profile');
       }
 
       const data = await response.json();
+      setIsSuspended(false);
       setProfileData(data.user);
       setFormData({
         email: data.user.email,
@@ -53,15 +60,11 @@ const ProfileClient = () => {
     } finally {
       setLoading(false);
     }
-  }, [accessToken]);
+  }, []);
 
   const fetchHistory = useCallback(async () => {
     try {
-      const response = await fetch('/api/user/history', {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const response = await authFetch('/api/user/history');
 
       if (!response.ok) {
         throw new Error('Failed to fetch history');
@@ -72,27 +75,27 @@ const ProfileClient = () => {
     } catch (err) {
       console.error('Error fetching history:', err);
     }
-  }, [accessToken]);
+  }, []);
 
   useEffect(() => {
-    if (!accessToken) {
-      router.push('/');
+    if (!isSessionRestored) return;
+    if (!hasSession) {
+      router.push(`/${locale}`);
       return;
     }
 
     fetchProfile();
     fetchHistory();
-  }, [accessToken, fetchProfile, fetchHistory, router]);
+  }, [isSessionRestored, hasSession, fetchProfile, fetchHistory, locale, router]);
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
     try {
       setLoading(true);
-      const response = await fetch('/api/user/profile', {
+      const response = await authFetch('/api/user/profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify(formData),
       });
@@ -115,11 +118,10 @@ const ProfileClient = () => {
   const handleSuspendAccount = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/user/suspend', {
+      const response = await authFetch('/api/user/suspend', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({ reason: suspendReason }),
       });
@@ -129,7 +131,7 @@ const ProfileClient = () => {
       }
 
       dispatch(logout());
-      router.push('/');
+      router.push(`/${locale}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -141,11 +143,8 @@ const ProfileClient = () => {
   const handleDeleteAccount = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/user/account', {
+      const response = await authFetch('/api/user/account', {
         method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
       });
 
       if (!response.ok) {
@@ -153,7 +152,7 @@ const ProfileClient = () => {
       }
 
       dispatch(logout());
-      router.push('/');
+      router.push(`/${locale}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -162,7 +161,29 @@ const ProfileClient = () => {
     }
   };
 
-  if (loading && !profileData) {
+  const handleReactivateAccount = async () => {
+    try {
+      setLoading(true);
+      const response = await authFetch('/api/user/suspend', {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to reactivate account');
+      }
+
+      setError(null);
+      await fetchProfile();
+      await fetchHistory();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Nothing to show until the profile request answers
+  if (!profileData && !isSuspended && !error) {
     return (
       <div className="profile__loading">
         <Spinner />
@@ -170,7 +191,24 @@ const ProfileClient = () => {
     );
   }
 
-  if (error && !profileData) {
+  if (isSuspended) {
+    return (
+      <div className="profile__error">
+        <h2>{t('suspendedTitle')}</h2>
+        <p>{error || t('suspendedDescription')}</p>
+        <button
+          type="button"
+          className="profile__button profile__button--primary"
+          onClick={handleReactivateAccount}
+          disabled={loading}
+        >
+          {t('reactivateButton')}
+        </button>
+      </div>
+    );
+  }
+
+  if (!profileData) {
     return (
       <div className="profile__error">
         <h2>{t('errorTitle')}</h2>

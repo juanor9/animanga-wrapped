@@ -54,6 +54,16 @@ const UserSchema = new mongoose.Schema({
     privacyAcceptedAt: Date,
   },
 
+  // Account state
+  status: {
+    type: String,
+    enum: ['active', 'suspended', 'deleted'],
+    default: 'active',
+  },
+  suspendedAt: Date,
+  suspendedReason: String,
+  deletedAt: Date,
+
   // User data
   lists: {
     type: Array,

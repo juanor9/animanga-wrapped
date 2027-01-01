@@ -1,121 +1,115 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useLocale } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { ThemeProvider } from '../../contexts/ThemeProvider';
+import authFetch from '../../lib/authFetch';
 import Spinner from '../components/Spinner/Spinner';
 import WrappedContainer from '../features/wrapped/components/WrappedContainer/WrappedContainer';
 import * as Slides from '../features/wrapped/slides';
-const WrappedClient = ({ anilistId, userName }) => {
+
+const SLIDES = [
+  ({ userName, year }) => <Slides.S01_Opening userName={userName} year={year} />,
+  () => <Slides.S02_YouWatched />,
+  ({ data }) => <Slides.S03_TotalMinutes totalMinutes={data.totalMinutesWatched || 0} />,
+  () => <Slides.S04_GenresIntro />,
+  ({ data }) => <Slides.S05_GenresCount genresCount={data.genresBreakdown?.length || 0} />,
+  ({ data }) => <Slides.S06_TopGenres topGenres={data.genresBreakdown || []} />,
+  ({ data }) => <Slides.S07_GenresCard topGenres={data.genresBreakdown || []} />,
+  () => <Slides.S08_AgeIntro />,
+  ({ data }) => <Slides.S09_OtakuAge weightedYear={data.weightedYear || 2020} />,
+  ({ data }) => <Slides.S10_EpisodesTotal totalEpisodes={data.totalEpisodesWatched || 0} />,
+  ({ data }) => <Slides.S11_TopSeriesReveal topSeries={data.topAnimeByMinutes} />,
+  ({ data }) => <Slides.S12_TopSeriesList topSeries={data.topSeries || []} />,
+  () => <Slides.S13_ClubIntro />,
+  ({ data }) => <Slides.S14_ClubReveal club={data.club} />,
+  ({ year }) => <Slides.S15_ThankYou year={year} />,
+  ({ data, onComplete }) => <Slides.S16_Summary wrappedData={data} onComplete={onComplete} />,
+];
+
+const saveProgress = (progress) =>
+  authFetch('/api/wrapped', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(progress),
+  });
+
+const WrappedClient = () => {
   const router = useRouter();
-  const [wrappedData, setWrappedData] = useState(null);
-  const [progress, setProgress] = useState(null);
+  const locale = useLocale();
+  const isSessionRestored = useSelector((state) => state.UserReducer.isSessionRestored);
+  const hasSession = useSelector((state) => Boolean(state.UserReducer.accessToken));
+  const [wrapped, setWrapped] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const year = new Date().getFullYear();
+  const year = wrapped?.year;
+  const dashboardPath = `/${locale}/user`;
 
   useEffect(() => {
+    if (!isSessionRestored) return;
+    if (!hasSession) {
+      router.push(`/${locale}`);
+      return;
+    }
+
     const fetchWrappedData = async () => {
-      if (!anilistId) {
-        setError('No AniList ID provided');
-        setIsLoading(false);
-        return;
-      }
-
       try {
-        const progressRes = await fetch(`/api/wrapped?anilistId=${anilistId}&year=${year}`);
+        const response = await authFetch('/api/wrapped');
 
-        if (!progressRes.ok) {
+        if (!response.ok) {
           throw new Error('Failed to fetch progress');
         }
 
-        const progressData = await progressRes.json();
-        setProgress(progressData);
-        setWrappedData(progressData.wrappedData);
-        setIsLoading(false);
+        setWrapped(await response.json());
       } catch (err) {
         console.error('Error fetching wrapped data:', err);
         setError(err.message);
+      } finally {
         setIsLoading(false);
       }
     };
 
     fetchWrappedData();
-  }, [anilistId, year]);
-
-  const slides = useMemo(() => {
-    if (!wrappedData) return [];
-
-    return [
-      () => <Slides.S01_Opening userName={userName} year={year} />,
-      () => <Slides.S02_YouWatched />,
-      () => <Slides.S03_TotalMinutes totalMinutes={wrappedData.totalMinutesWatched || 0} />,
-      () => <Slides.S04_GenresIntro />,
-      () => <Slides.S05_GenresCount genresCount={wrappedData.genresBreakdown?.length || 0} />,
-      () => <Slides.S06_TopGenres topGenres={wrappedData.genresBreakdown || []} />,
-      () => <Slides.S07_GenresCard topGenres={wrappedData.genresBreakdown || []} />,
-      () => <Slides.S08_AgeIntro />,
-      () => <Slides.S09_OtakuAge weightedYear={wrappedData.weightedYear || 2020} />,
-      () => <Slides.S10_EpisodesTotal totalEpisodes={wrappedData.totalEpisodesWatched || 0} />,
-      () => <Slides.S11_TopSeriesReveal topSeries={wrappedData.topAnimeByMinutes} />,
-      () => <Slides.S12_TopSeriesList topSeries={wrappedData.topSeries || []} />,
-      () => <Slides.S13_ClubIntro />,
-      () => <Slides.S14_ClubReveal club={wrappedData.club} />,
-      () => <Slides.S15_ThankYou year={year} />,
-      () => <Slides.S16_Summary wrappedData={wrappedData} onComplete={handleComplete} />,
-    ];
-  }, [wrappedData, userName, year, handleComplete]);
+  }, [isSessionRestored, hasSession, locale, router]);
 
   const handleProgress = useCallback(
     async (slideIndex) => {
-      if (!anilistId || !progress) return;
-
       try {
-        await fetch('/api/wrapped', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            anilistId,
-            userId: progress.userId,
-            year,
-            status: 'in_progress',
-            lastSlideIndex: slideIndex,
-          }),
-        });
+        // Reaching the summary completes the Wrapped, even if its button is never pressed
+        const status = slideIndex === SLIDES.length - 1 ? 'completed' : 'in_progress';
+        await saveProgress({ year, status, lastSlideIndex: slideIndex });
       } catch (err) {
         console.error('Error updating progress:', err);
       }
     },
-    [anilistId, progress, year]
+    [year]
   );
 
   const handleComplete = useCallback(async () => {
-    if (!anilistId || !progress) return;
-
     try {
-      await fetch('/api/wrapped', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          anilistId,
-          userId: progress.userId,
-          year,
-          status: 'completed',
-          lastSlideIndex: slides.length - 1,
-        }),
-      });
-
-      router.push('/user');
+      await saveProgress({ year, status: 'completed', lastSlideIndex: SLIDES.length - 1 });
     } catch (err) {
       console.error('Error completing wrapped:', err);
-      router.push('/user');
     }
-  }, [anilistId, progress, year, slides.length, router]);
+    router.push(dashboardPath);
+  }, [year, dashboardPath, router]);
+
+  const slides = useMemo(() => {
+    if (!wrapped?.wrappedData) return [];
+
+    const props = {
+      data: wrapped.wrappedData,
+      userName: wrapped.userName,
+      year: wrapped.year,
+      onComplete: handleComplete,
+    };
+    return SLIDES.map((render) => () => render(props));
+  }, [wrapped, handleComplete]);
 
   if (isLoading) {
     return (
@@ -133,7 +127,7 @@ const WrappedClient = ({ anilistId, userName }) => {
     );
   }
 
-  if (error || !wrappedData) {
+  if (error || !wrapped?.wrappedData) {
     return (
       <div
         style={{
@@ -149,9 +143,13 @@ const WrappedClient = ({ anilistId, userName }) => {
         }}
       >
         <h1>Oops!</h1>
-        <p>No pudimos cargar tu Wrapped.</p>
+        <p>
+          {wrapped && !error
+            ? `No encontramos actividad de anime de ${wrapped.year} para tu Wrapped.`
+            : 'No pudimos cargar tu Wrapped.'}
+        </p>
         <button
-          onClick={() => router.push('/user')}
+          onClick={() => router.push(dashboardPath)}
           style={{
             marginTop: '2rem',
             padding: '1rem 2rem',
@@ -164,13 +162,13 @@ const WrappedClient = ({ anilistId, userName }) => {
           }}
           type="button"
         >
-          Volver al inicio
+          Ir a mi panel
         </button>
       </div>
     );
   }
 
-  const canSkip = progress?.status === 'completed';
+  const canSkip = wrapped.status === 'completed';
 
   return (
     <ThemeProvider year={year}>
@@ -178,7 +176,7 @@ const WrappedClient = ({ anilistId, userName }) => {
         slides={slides}
         onComplete={handleComplete}
         onProgress={handleProgress}
-        initialSlide={progress?.lastSlideIndex || 0}
+        initialSlide={Math.min(wrapped.lastSlideIndex, slides.length - 1)}
         canSkip={canSkip}
       />
     </ThemeProvider>

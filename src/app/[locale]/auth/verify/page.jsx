@@ -1,13 +1,19 @@
 'use client';
 
-import { useSearchParams, useRouter } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
-
-const BASE_URL = process.env.NEXT_PUBLIC_REACT_APP_BASE_URL;
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useLocale } from 'next-intl';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { logout, setTokens } from '../../../../redux/features/user';
+import getPostLoginPath from '../../../lib/postLogin';
 
 function VerifyContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const locale = useLocale();
+  const dispatch = useDispatch();
+  // Magic links are single use, so the token must only be sent once
+  const verifiedToken = useRef(null);
   const [status, setStatus] = useState('verifying'); // verifying, success, error
   const [error, setError] = useState('');
 
@@ -20,26 +26,32 @@ function VerifyContent() {
       return;
     }
 
+    if (verifiedToken.current === token) return;
+    verifiedToken.current = token;
+
     const verifyToken = async () => {
       try {
-        const response = await fetch(`${BASE_URL}/api/auth/magic-link/verify?token=${token}`);
+        const response = await fetch(
+          `/api/auth/magic-link/verify?token=${encodeURIComponent(token)}`
+        );
         const data = await response.json();
 
         if (!response.ok) {
           throw new Error(data.error || 'Verification failed');
         }
 
-        // Store tokens
-        localStorage.setItem('accessToken', data.accessToken);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        localStorage.setItem('user', JSON.stringify(data.user));
+        // Drop any previous session before starting the new one
+        dispatch(logout());
+        dispatch(
+          setTokens({
+            accessToken: data.accessToken,
+            refreshToken: data.refreshToken,
+          })
+        );
 
         setStatus('success');
 
-        // Redirect to user page after 2 seconds
-        setTimeout(() => {
-          router.push(`/user/${data.user.anilistUsername}`);
-        }, 2000);
+        router.push(await getPostLoginPath(locale));
       } catch (err) {
         setStatus('error');
         setError(err.message);
@@ -47,7 +59,7 @@ function VerifyContent() {
     };
 
     verifyToken();
-  }, [searchParams, router]);
+  }, [searchParams, router, locale, dispatch]);
 
   return (
     <div
@@ -84,7 +96,7 @@ function VerifyContent() {
         <>
           <div style={{ fontSize: '64px', marginBottom: '20px' }}>✅</div>
           <h1>Login Successful!</h1>
-          <p>Redirecting you to your profile...</p>
+          <p>Redirecting you...</p>
         </>
       )}
 
@@ -94,7 +106,7 @@ function VerifyContent() {
           <h1>Verification Failed</h1>
           <p style={{ color: '#e43543', marginBottom: '20px' }}>{error}</p>
           <button
-            onClick={() => router.push('/login')}
+            onClick={() => router.push(`/${locale}`)}
             style={{
               background: '#e43543',
               color: 'white',

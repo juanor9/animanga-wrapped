@@ -1,23 +1,28 @@
 import { NextResponse } from 'next/server';
+import getAniListViewer from '../lib/anilistViewer';
 import { generateAccessToken, generateRefreshToken } from '../lib/auth';
 import connectDB from '../lib/db';
+import isRateLimited, { getClientIp } from '../lib/rateLimit';
 import User from '../models/User';
+
+const MAX_REGISTRATIONS_PER_IP = 10;
+const REGISTRATION_WINDOW_MS = 60 * 60 * 1000;
 
 export async function POST(request) {
   try {
     await connectDB();
 
-    const requestBody = await request.json();
-
-    console.log('🔍 API received data:', requestBody);
+    const limitKey = `register:${getClientIp(request)}`;
+    if (await isRateLimited(limitKey, MAX_REGISTRATIONS_PER_IP, REGISTRATION_WINDOW_MS)) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { status: 429 }
+      );
+    }
 
     const {
-      // AniList OAuth data
-      anilistId,
-      anilistUsername,
-      anilistAvatar,
+      // AniList OAuth data. Only the token is read: the identity comes from AniList.
       anilistAccessToken,
-      anilistTokenExpiry,
       // User-provided data
       email,
       country,
@@ -27,12 +32,12 @@ export async function POST(request) {
       privacyAccepted,
       // Lists preference
       lists,
-    } = requestBody;
+    } = await request.json();
 
     // Validate required fields
-    if (!anilistId || !anilistUsername || !email || !country) {
+    if (!anilistAccessToken || !email || !country) {
       return NextResponse.json(
-        { error: 'AniList ID, username, email, and country are required' },
+        { error: 'AniList connection, email, and country are required' },
         { status: 400 }
       );
     }
@@ -54,9 +59,30 @@ export async function POST(request) {
     }
 
     // Validate email format
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
     }
+
+    // Prove that whoever registers owns the AniList account
+    let viewer;
+    try {
+      viewer = await getAniListViewer(anilistAccessToken);
+    } catch (error) {
+      console.error('AniList verification error:', error);
+      return NextResponse.json(
+        { error: 'AniList is not responding. Please try again in a few minutes.' },
+        { status: 503 }
+      );
+    }
+
+    if (!viewer) {
+      return NextResponse.json(
+        { error: 'Your AniList session is not valid. Connect your account again.' },
+        { status: 401 }
+      );
+    }
+
+    const anilistId = viewer.id;
 
     // Check if user already exists (by anilistId or email)
     const existingUser = await User.findOne({
@@ -80,10 +106,8 @@ export async function POST(request) {
     const now = new Date();
     const userDataToCreate = {
       anilistId,
-      anilistUsername,
-      anilistAvatar,
-      anilistAccessToken,
-      anilistTokenExpiry: anilistTokenExpiry ? new Date(anilistTokenExpiry) : null,
+      anilistUsername: viewer.name,
+      anilistAvatar: viewer.avatar?.large || null,
       email: email.toLowerCase(),
       country,
       isAdult,
@@ -95,8 +119,6 @@ export async function POST(request) {
       },
       lists: lists || [],
     };
-
-    console.log('🔍 Creating user with data:', userDataToCreate);
 
     const user = await User.create(userDataToCreate);
 
@@ -126,9 +148,6 @@ export async function POST(request) {
     );
   } catch (error) {
     console.error('Error creating user:', error);
-    return NextResponse.json(
-      { error: 'Internal server error', details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

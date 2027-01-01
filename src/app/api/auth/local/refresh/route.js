@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { verifyToken, generateAccessToken } from '../../../lib/auth';
+import { generateAccessToken, verifyToken } from '../../../lib/auth';
+import connectDB from '../../../lib/db';
+import User from '../../../models/User';
 
 export async function POST(request) {
   try {
@@ -10,10 +12,20 @@ export async function POST(request) {
     }
 
     // Verify refresh token
-    const payload = verifyToken(refreshToken);
+    const payload = verifyToken(refreshToken, 'refresh');
+    const invalid = () =>
+      NextResponse.json({ error: 'Invalid or expired refresh token' }, { status: 401 });
 
-    if (!payload || !payload.userId) {
-      return NextResponse.json({ error: 'Invalid or expired refresh token' }, { status: 401 });
+    if (!payload?.userId) {
+      return invalid();
+    }
+
+    await connectDB();
+
+    // Suspended accounts keep their session so that they can reactivate themselves
+    const user = await User.findById(payload.userId).select('status');
+    if (!user || user.status === 'deleted') {
+      return invalid();
     }
 
     // Generate new access token

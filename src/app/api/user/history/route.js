@@ -27,33 +27,20 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Account has been deleted' }, { status: 410 });
     }
 
-    // Group lists by year
-    const historyByYear = {};
+    // user.lists holds one entry per year: { year, animeList, mangaList } of AniList
+    // activities. Keep one activity per title so the counts are titles, not updates.
+    const uniqueByMedia = (activities = []) => [
+      ...new Map(activities.map((activity) => [activity.media?.id, activity])).values(),
+    ];
 
-    if (user.lists && user.lists.length > 0) {
-      user.lists.forEach((list) => {
-        // Assuming lists have a year property or createdAt date
-        const year = list.year || new Date(list.createdAt).getFullYear();
-
-        if (!historyByYear[year]) {
-          historyByYear[year] = {
-            year,
-            anime: [],
-            manga: [],
-          };
-        }
-
-        // Categorize by type
-        if (list.type === 'anime') {
-          historyByYear[year].anime.push(list);
-        } else if (list.type === 'manga') {
-          historyByYear[year].manga.push(list);
-        }
-      });
-    }
-
-    // Convert to sorted array (most recent first)
-    const history = Object.values(historyByYear).sort((a, b) => b.year - a.year);
+    // Most recent first
+    const history = (user.lists || [])
+      .map((list) => ({
+        year: Number(list.year),
+        anime: uniqueByMedia(list.animeList),
+        manga: uniqueByMedia(list.mangaList),
+      }))
+      .sort((a, b) => b.year - a.year);
 
     return NextResponse.json(
       {

@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import ShareButton from '../../components/ShareButton/ShareButton';
 import SlideBase from '../../components/SlideBase/SlideBase';
@@ -8,7 +7,6 @@ import { fadeIn, scaleIn, staggerIn } from '../../utils/animations';
 import './Chapter9.scss';
 
 const S16_Summary = ({ wrappedData, onComplete }) => {
-  const router = useRouter();
   const shareRef = useRef(null);
   const titleRef = useRef(null);
   const statsRef = useRef([]);
@@ -19,13 +17,6 @@ const S16_Summary = ({ wrappedData, onComplete }) => {
     staggerIn(statsRef.current.filter(Boolean), { delay: 0.6, stagger: 0.15 });
     fadeIn(ctaRef.current, { delay: 1.5 });
   }, []);
-
-  const handleGoToDashboard = () => {
-    if (onComplete) {
-      onComplete();
-    }
-    router.push('/user');
-  };
 
   const stats = [
     {
@@ -75,7 +66,7 @@ const S16_Summary = ({ wrappedData, onComplete }) => {
 
         <div ref={ctaRef} className="summary-actions">
           <ShareButton targetRef={shareRef} fileName="wrapped-summary" />
-          <button onClick={handleGoToDashboard} className="dashboard-button" type="button">
+          <button onClick={onComplete} className="dashboard-button" type="button">
             Ir a mi panel
           </button>
         </div>
