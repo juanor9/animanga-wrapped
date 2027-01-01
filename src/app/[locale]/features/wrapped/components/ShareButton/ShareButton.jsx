@@ -2,6 +2,7 @@
 
 import html2canvas from 'html2canvas';
 import { useState } from 'react';
+import { yearString } from '../../../../../lib/constants/year';
 import Toast from '../Toast/Toast';
 import './ShareButton.scss';
 const ShareButton = ({ targetRef, fileName = 'animanga-wrapped' }) => {
@@ -35,7 +36,7 @@ const ShareButton = ({ targetRef, fileName = 'animanga-wrapped' }) => {
 
             await navigator.share({
               files: [file],
-              title: 'Animanga Wrapped 2025',
+              title: `Animanga Wrapped ${yearString}`,
               text: 'Check out my Animanga Wrapped!',
             });
             setShowToast(true);

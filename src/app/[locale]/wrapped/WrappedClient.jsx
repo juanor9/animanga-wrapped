@@ -17,7 +17,7 @@ const SLIDES = [
   () => <Slides.S04_GenresIntro />,
   ({ data }) => <Slides.S05_GenresCount genresCount={data.genresBreakdown?.length || 0} />,
   ({ data }) => <Slides.S06_TopGenres topGenres={data.genresBreakdown || []} />,
-  ({ data }) => <Slides.S07_GenresCard topGenres={data.genresBreakdown || []} />,
+  ({ data, year }) => <Slides.S07_GenresCard topGenres={data.genresBreakdown || []} year={year} />,
   () => <Slides.S08_AgeIntro />,
   ({ data }) => <Slides.S09_OtakuAge weightedYear={data.weightedYear || 2020} />,
   ({ data }) => <Slides.S10_EpisodesTotal totalEpisodes={data.totalEpisodesWatched || 0} />,
@@ -26,7 +26,9 @@ const SLIDES = [
   () => <Slides.S13_ClubIntro />,
   ({ data }) => <Slides.S14_ClubReveal club={data.club} />,
   ({ year }) => <Slides.S15_ThankYou year={year} />,
-  ({ data, onComplete }) => <Slides.S16_Summary wrappedData={data} onComplete={onComplete} />,
+  ({ data, year, onComplete }) => (
+    <Slides.S16_Summary wrappedData={data} year={year} onComplete={onComplete} />
+  ),
 ];
 
 const saveProgress = (progress) =>

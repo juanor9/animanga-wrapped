@@ -1,9 +1,10 @@
+import { yearString } from '../../lib/constants/year';
 import WrappedClient from './WrappedClient';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Animanga Wrapped 2025',
+  title: `Animanga Wrapped ${yearString}`,
   description: 'Your year in anime, wrapped up',
 };
 
