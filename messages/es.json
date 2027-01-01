@@ -30,7 +30,7 @@
     "loginDescription": "Ingresa tu correo electrónico y te enviaremos un enlace mágico para iniciar sesión.",
     "sendMagicLink": "Enviar enlace de inicio de sesión",
     "checkYourEmail": "¡Revisa tu correo!",
-    "magicLinkSent": "Te hemos enviado un enlace de inicio de sesión a {email}",
+    "magicLinkSent": "Si hay una cuenta con {email}, te hemos enviado un enlace de inicio de sesión",
     "magicLinkHelp": "El enlace expira en 15 minutos. Si no ves el correo, revisa tu carpeta de spam.",
     "verifyingLogin": "Verificando tu inicio de sesión...",
     "pleaseWait": "Por favor espera un momento...",

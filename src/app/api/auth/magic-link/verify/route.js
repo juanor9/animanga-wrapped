@@ -17,8 +17,8 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Token is required' }, { status: 400 });
     }
 
-    // Find magic link
-    const magicLink = await MagicLink.findOne({ token });
+    // Take the link and delete it in one step, so that it can only be used once
+    const magicLink = await MagicLink.findOneAndDelete({ token });
 
     if (!magicLink) {
       return NextResponse.json({ error: 'Invalid or expired magic link' }, { status: 401 });
@@ -26,7 +26,6 @@ export async function GET(request) {
 
     // Check if expired
     if (magicLink.expiresAt < new Date()) {
-      await MagicLink.deleteOne({ token });
       return NextResponse.json({ error: 'Magic link has expired' }, { status: 401 });
     }
 
@@ -43,9 +42,6 @@ export async function GET(request) {
       user.emailVerifiedAt = new Date();
       await user.save();
     }
-
-    // Delete magic link (one-time use)
-    await MagicLink.deleteOne({ token });
 
     // Generate JWT tokens
     const accessToken = generateAccessToken(user._id);
@@ -67,9 +63,6 @@ export async function GET(request) {
     });
   } catch (error) {
     console.error('Magic link verify error:', error);
-    return NextResponse.json(
-      { error: 'Failed to verify magic link', details: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to verify magic link' }, { status: 500 });
   }
 }
