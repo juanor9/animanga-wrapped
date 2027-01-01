@@ -6,7 +6,7 @@ import SlideBase from '../../components/SlideBase/SlideBase';
 import { fadeIn, scaleIn, staggerIn } from '../../utils/animations';
 import './Chapter9.scss';
 
-const S16_Summary = ({ wrappedData, onComplete }) => {
+const S16_Summary = ({ wrappedData, year, onComplete }) => {
   const shareRef = useRef(null);
   const titleRef = useRef(null);
   const statsRef = useRef([]);
@@ -45,7 +45,7 @@ const S16_Summary = ({ wrappedData, onComplete }) => {
     >
       <div className="slide-content">
         <h2 ref={titleRef} className="summary-title" style={{ color: '#111' }}>
-          Tu Animanga Wrapped 2025
+          Tu Animanga Wrapped {year}
         </h2>
 
         <div className="summary-card">

@@ -6,7 +6,7 @@ import SlideBase from '../../components/SlideBase/SlideBase';
 import { fadeIn, scaleIn } from '../../utils/animations';
 import './Chapter2.scss';
 
-const S07_GenresCard = ({ topGenres = [] }) => {
+const S07_GenresCard = ({ topGenres = [], year }) => {
   const shareRef = useRef(null);
   const cardRef = useRef(null);
   const ctaRef = useRef(null);
@@ -25,7 +25,7 @@ const S07_GenresCard = ({ topGenres = [] }) => {
       <div className="slide-content">
         <div ref={cardRef} className="genres-card">
           <h3 className="genres-card__title" style={{ color: '#111' }}>
-            Mis Géneros 2025
+            Mis Géneros {year}
           </h3>
           <ul className="genres-card__list">
             {topGenres.slice(0, 5).map((genre, index) => (

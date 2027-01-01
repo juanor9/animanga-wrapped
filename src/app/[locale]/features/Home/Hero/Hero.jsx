@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { yearString } from '../../../../lib/constants/year';
 import LoginSignup from '../../user/components/LoginSignup/LoginSignup';
 import './Hero.scss';
 
@@ -15,7 +16,7 @@ const Hero = () => {
         <LoginSignup />
       </div>
       <div className="hero__year" aria-hidden="true">
-        2025
+        {yearString}
       </div>
     </section>
   );
