@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, Suspense } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Spinner from '../components/Spinner/Spinner';
@@ -10,6 +10,7 @@ import { verifyMagicLink } from '../features/user/services/users';
 function VerifyLoginContent() {
   const t = useTranslations('auth');
   const router = useRouter();
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const dispatch = useDispatch();
   const { error, userToken } = useSelector((state) => state.userData);
@@ -49,7 +50,7 @@ function VerifyLoginContent() {
           <>
             <h2>{t('verificationFailed')}</h2>
             <p className="verify-login__error">{error}</p>
-            <button onClick={() => router.push('./login')} className="verify-login__button">
+            <button onClick={() => router.push(`/${locale}`)} className="verify-login__button">
               {t('backToLogin')}
             </button>
           </>
@@ -62,7 +63,7 @@ function VerifyLoginContent() {
           <>
             <h2>{t('invalidLink')}</h2>
             <p>{t('invalidLinkMessage')}</p>
-            <button onClick={() => router.push('./login')} className="verify-login__button">
+            <button onClick={() => router.push(`/${locale}`)} className="verify-login__button">
               {t('backToLogin')}
             </button>
           </>

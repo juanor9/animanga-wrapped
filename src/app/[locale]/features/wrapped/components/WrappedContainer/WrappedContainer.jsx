@@ -44,6 +44,9 @@ const WrappedContainer = ({
 
   const handleClick = useCallback(
     (e) => {
+      // Buttons inside a slide (share, go to dashboard) must not change slide
+      if (e.target.closest('button, a')) return;
+
       const rect = containerRef.current.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const width = rect.width;
@@ -59,6 +62,9 @@ const WrappedContainer = ({
 
   const handleKeyDown = useCallback(
     (e) => {
+      // Let a focused button handle its own activation key
+      if (e.key === ' ' && e.target.closest?.('button, a')) return;
+
       if (e.key === 'ArrowLeft') {
         goToPrevious();
       } else if (e.key === 'ArrowRight' || e.key === ' ') {
@@ -119,7 +125,6 @@ const WrappedContainer = ({
         onClick={handleClick}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        onKeyDown={handleKeyDown}
         role="button"
         aria-label="Wrapped story viewer"
         tabIndex={0}

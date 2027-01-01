@@ -48,6 +48,9 @@ export async function POST(request) {
     const blob = await put(pathname, file, {
       access: 'public',
       addRandomSuffix: false,
+      // The store is configured with the AMW_ prefix; undefined falls back to
+      // the SDK default (BLOB_READ_WRITE_TOKEN).
+      token: process.env.AMW_READ_WRITE_TOKEN,
     });
 
     return NextResponse.json({

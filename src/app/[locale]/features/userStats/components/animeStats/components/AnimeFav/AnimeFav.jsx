@@ -177,27 +177,30 @@ const AnimeFav = ({ list }) => {
     };
     const processImages = async () => {
       if (sortedWatchedMinutes && sortedWatchedMinutes.length > 0) {
-        const newTopWatchedMinutesPromises = sortedWatchedMinutes.map(async (element) => {
-          let cloudinaryUrl = element.image;
-          try {
-            const alImage = element.image;
-            const parts = alImage.split('/');
-            const newPath = parts.slice(3).join('/');
-            const newUrl = `${serverUrl}/api/al/sources/${newPath}`;
-            const uploadedUrl = await downloadToCloudinary(newUrl, element.anime);
-            if (uploadedUrl) {
-              cloudinaryUrl = uploadedUrl;
+        // Only the favourite is rendered, so only its cover needs uploading
+        const newTopWatchedMinutesPromises = sortedWatchedMinutes
+          .slice(0, 1)
+          .map(async (element) => {
+            let cloudinaryUrl = element.image;
+            try {
+              const alImage = element.image;
+              const parts = alImage.split('/');
+              const newPath = parts.slice(3).join('/');
+              const newUrl = `${serverUrl}/api/al/sources/${newPath}`;
+              const uploadedUrl = await downloadToCloudinary(newUrl, element.anime);
+              if (uploadedUrl) {
+                cloudinaryUrl = uploadedUrl;
+              }
+            } catch (error) {
+              // eslint-disable-next-line no-console
+              console.warn('Image processing failed, using original image:', error);
             }
-          } catch (error) {
-            // eslint-disable-next-line no-console
-            console.warn('Image processing failed, using original image:', error);
-          }
 
-          return {
-            ...element,
-            image: cloudinaryUrl,
-          };
-        });
+            return {
+              ...element,
+              image: cloudinaryUrl,
+            };
+          });
 
         const newTopWatchedMinutes = await Promise.all(newTopWatchedMinutesPromises);
 

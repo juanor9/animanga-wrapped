@@ -205,6 +205,9 @@
     "confirmSuspend": "Sí, Suspender Cuenta",
     "deleteConfirmTitle": "Confirmar Eliminación de Cuenta",
     "deleteConfirmDescription": "¿Estás seguro de que quieres eliminar permanentemente tu cuenta? Esta acción no se puede deshacer y todos tus datos se perderán.",
-    "confirmDelete": "Sí, Eliminar Permanentemente"
+    "confirmDelete": "Sí, Eliminar Permanentemente",
+    "suspendedTitle": "Cuenta suspendida",
+    "suspendedDescription": "Tu cuenta está suspendida. Reactívala para volver a ver tu perfil.",
+    "reactivateButton": "Reactivar cuenta"
   }
 }

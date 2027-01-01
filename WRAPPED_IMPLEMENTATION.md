@@ -17,7 +17,7 @@ Complete implementation of Animanga Wrapped 2025 - a Spotify Wrapped-style exper
   - GET `/api/wrapped` - Fetch user progress and data
   - POST `/api/wrapped` - Update progress and mark completion
 
-- **Data Processing Service** (`src/app/[locale]/features/wrapped/services/wrappedDataProcessor.js`)
+- **Data Processing Service** (`src/app/lib/wrappedDataProcessor.js`)
   - Processes AniList data into wrapped statistics
   - Calculates clubs/personas based on viewing patterns
   - Determines "otaku age" from weighted year calculation
@@ -141,21 +141,17 @@ Consistent branding across all slides.
   - Handles completion and redirect
 
 - **page.jsx** - Server component wrapper
-  - Auth check (placeholder)
-  - Redirects to login if needed
+
+### Auth and data generation
+
+- The session is kept in Redux (`UserReducer`) and persisted to `localStorage`
+- `/api/wrapped` identifies the user from the access token
+- The data is generated from the stored lists on the first visit and cached in `WrappedProgress`
+- After login, users go to `/wrapped` until they complete it, then to the dashboard
+  (`src/app/lib/postLogin.js`)
+- Reaching the last slide marks the wrapped as completed
 
 ## 🚧 Pending Implementation
-
-### Auth Integration
-
-The following needs to be connected to the actual auth system:
-
-```javascript
-// In src/app/[locale]/wrapped/page.jsx
-const isAuthenticated = false; // TODO: Replace with actual auth check
-const anilistId = null; // TODO: Get from session
-const userName = null; // TODO: Get from user profile
-```
 
 ### Dashboard CTA
 
@@ -164,38 +160,6 @@ Add a button/card in the user dashboard:
 - "Ver tu Animanga Wrapped 2025"
 - Only visible after first completion
 - Links to `/wrapped`
-
-### Auth Flow Integration
-
-After email verification or login:
-
-- Check wrapped status for current year
-- If not completed → redirect to `/wrapped`
-- If completed → go to dashboard
-
-Example implementation location:
-
-- `src/app/[locale]/auth/verify/page.jsx`
-- `src/app/api/auth/magic-link/verify/route.js`
-
-### Data Generation
-
-The wrapped data needs to be generated from actual AniList data:
-
-1. **Create API endpoint** to fetch and process AniList data:
-
-   ```
-   POST /api/wrapped/generate
-   - Accepts: { anilistId, year }
-   - Fetches from AniList API
-   - Processes with wrappedDataProcessor.js
-   - Saves to WrappedProgress model
-   ```
-
-2. **Trigger points**:
-   - When user first accesses `/wrapped`
-   - Manual regenerate button (optional)
-   - Scheduled job for all users (optional)
 
 ### Missing Slides (Optional Enhancements)
 
@@ -219,8 +183,6 @@ src/app/[locale]/features/wrapped/
 │   └── WrappedContainer/
 ├── hooks/
 │   └── useGSAP.js
-├── services/
-│   └── wrappedDataProcessor.js
 ├── slides/
 │   ├── Chapter1/ (S01-S03)
 │   ├── Chapter2/ (S04-S07)
@@ -304,43 +266,28 @@ All animations powered by GSAP:
 
 ```bash
 # Get wrapped progress
-curl http://localhost:3000/api/wrapped?anilistId=123&year=2025
+curl "http://localhost:3000/api/wrapped?year=2025" \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
 
 # Update progress
 curl -X POST http://localhost:3000/api/wrapped \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"anilistId":123,"userId":"abc","year":2025,"status":"in_progress","lastSlideIndex":5}'
+  -d '{"year":2025,"status":"in_progress","lastSlideIndex":5}'
 ```
 
 ## 📝 Next Steps
 
-1. **Connect Auth System**
-   - Get anilistId from session
-   - Get userName from user profile
-   - Implement auth checks
-
-2. **Generate Wrapped Data**
-   - Create data generation endpoint
-   - Fetch from AniList API
-   - Process and save data
-
-3. **Integrate with Auth Flow**
-   - Redirect to wrapped after verification
-   - Check completion status on login
-
-4. **Add Dashboard CTA**
+1. **Add Dashboard CTA**
    - Create "View Wrapped" card
    - Show only after completion
 
-5. **Testing**
+2. **Testing**
    - Create Jest tests for components
    - Test animation sequences
-   - Test progress tracking
    - Test sharing functionality
 
-6. **Polish**
-   - Add loading states
-   - Improve error handling
+3. **Polish**
    - Add i18n translations
    - Optimize animations
 
@@ -383,8 +330,6 @@ Each slide is its own component for:
 
 ## 🐛 Known Issues
 
-- Auth integration is placeholder
-- Data generation not implemented
 - Missing i18n translations for slides
 - Test coverage incomplete
 

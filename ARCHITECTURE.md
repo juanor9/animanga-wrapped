@@ -148,32 +148,37 @@ The processor generates:
 
 ## API Endpoints
 
+Both endpoints require `Authorization: Bearer <accessToken>`. The user always comes from the
+token, never from the request. Responses: `401` without a valid token, `403` for suspended
+accounts, `410` for deleted accounts.
+
 ### GET `/api/wrapped`
 
 **Query Parameters**:
 
-- `anilistId` (required): User's AniList ID
-- `year` (optional): Year to fetch (defaults to current year)
+- `year` (optional): Year to fetch (defaults to `NEXT_PUBLIC_YEAR`, then the current year)
 
 **Response**:
 
 ```javascript
 {
-  wrappedData: {
+  year: 2025,
+  userName: 'anilist-user',
+  status: 'not_started',     // "not_started" | "in_progress" | "completed"
+  lastSlideIndex: 0,
+  wrappedData: {             // null when there is no anime activity for the year
     totalMinutesWatched: 16295,
     totalEpisodesWatched: 683,
     totalSeries: 33,
     // ... rest of stats
-  },
-  status: "not_started",
-  lastSlideIndex: 0
+  }
 }
 ```
 
 **Flow**:
 
 1. Check if wrapped data exists in DB
-2. If NOT found → fetch user lists → process → save → return
+2. If NOT found → process the lists stored in `users` → save → return
 3. If found → return cached data
 
 ### POST `/api/wrapped`
@@ -182,14 +187,14 @@ The processor generates:
 
 ```javascript
 {
-  anilistId: Number,
   year: Number,
   status: String,            // "in_progress" | "completed"
   lastSlideIndex: Number
 }
 ```
 
-**Purpose**: Update user's progress through wrapped slides.
+**Purpose**: Update user's progress through wrapped slides. A completed wrapped stays completed.
+`wrappedData` is only ever written by the server.
 
 ---
 

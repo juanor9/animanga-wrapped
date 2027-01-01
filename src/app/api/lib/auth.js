@@ -50,7 +50,8 @@ export function verifyToken(token) {
 }
 
 /**
- * Extract and verify user from request Authorization header
+ * Extract the authenticated user's id from the request Authorization header.
+ * Returns null when the header is missing or the token is invalid.
  */
 export function getUserFromRequest(request) {
   const authHeader = request.headers.get('authorization');
@@ -60,5 +61,5 @@ export function getUserFromRequest(request) {
   }
 
   const token = authHeader.substring(7);
-  return verifyToken(token);
+  return verifyToken(token)?.userId ?? null;
 }

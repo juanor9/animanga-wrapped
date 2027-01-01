@@ -29,6 +29,7 @@ const WrappedProgressSchema = new mongoose.Schema({
   wrappedData: {
     totalMinutesWatched: Number,
     totalEpisodesWatched: Number,
+    totalSeries: Number,
     topAnimeByMinutes: {
       id: Number,
       title: String,

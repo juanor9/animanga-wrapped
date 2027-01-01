@@ -179,6 +179,9 @@
     "confirmSuspend": "Yes, Suspend Account",
     "deleteConfirmTitle": "Confirm Account Deletion",
     "deleteConfirmDescription": "Are you sure you want to permanently delete your account? This action cannot be undone and all your data will be lost.",
-    "confirmDelete": "Yes, Delete Permanently"
+    "confirmDelete": "Yes, Delete Permanently",
+    "suspendedTitle": "Account suspended",
+    "suspendedDescription": "Your account is suspended. Reactivate it to see your profile again.",
+    "reactivateButton": "Reactivate account"
   }
 }

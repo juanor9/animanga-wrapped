@@ -1,6 +1,4 @@
- 
 import { createSlice } from '@reduxjs/toolkit';
-import uploadImage from '../../app/[locale]/features/userStats/services/upload';
 
 const initialState = {
   uploads: [],
@@ -15,7 +13,8 @@ const UserSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(uploadImage.fulfilled, (state, action) => {
+    // Action type as a string: importing the thunk would close an import cycle with the store
+    builder.addCase('uploads/uploadImage/fulfilled', (state, action) => {
       if (action.payload) {
         state.user = action.payload;
       }
