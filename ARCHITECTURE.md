@@ -156,7 +156,7 @@ accounts, `410` for deleted accounts.
 
 **Query Parameters**:
 
-- `year` (optional): Year to fetch (defaults to `NEXT_PUBLIC_YEAR`, then the current year)
+- `year` (optional): Year to fetch (defaults to the previous calendar year, in UTC)
 
 **Response**:
 

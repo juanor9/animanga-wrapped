@@ -24,7 +24,7 @@ const getSessionUser = async (request) => {
   return { user };
 };
 
-const resolveYear = (value) => Number(value) || yearNumber || new Date().getFullYear();
+const resolveYear = (value) => Number(value) || yearNumber;
 
 /**
  * GET /api/wrapped
