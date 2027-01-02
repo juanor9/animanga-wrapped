@@ -30,7 +30,7 @@ src/app/
 El `ThemeProvider` se usa automáticamente en `WrappedClient.jsx`:
 
 ```jsx
-const year = wrappedData?.year || new Date().getFullYear();
+const year = wrappedData?.year || yearNumber;
 
 return (
   <ThemeProvider year={year}>

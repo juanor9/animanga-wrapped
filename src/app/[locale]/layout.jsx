@@ -7,6 +7,9 @@ import AxeDevTool from './components/AxeDevTool/AxeDevTool';
 import Footer from './components/Footer/Footer';
 import ReduxProvider from './components/Provider/Provider';
 
+// Static pages show the wrapped year, so refresh them daily to pick up the new one in January
+export const revalidate = 86400;
+
 export function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'es' }];
 }
